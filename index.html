@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Dynamax Raid Boss</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./config.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body class="player">
+  <section class="player-view" aria-live="polite">
+    <h2>Raid Shield</h2>
+    <div id="playerShield" class="hex-row"></div>
+    <strong id="playerShieldText">Shield tidak aktif</strong>
+  </section>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">POKÉMON • GALAR</div>
+        <h1>DYNAMAX <span>RAID</span></h1>
+        <p class="sub">Raid Battle Manager</p>
+      </div>
+      <div class="header-actions">
+        <span id="connection" class="pill muted">Memuat...</span>
+        <button id="themeBtn" class="icon-btn" title="Ganti tema" aria-label="Ganti tema">☼</button>
+      </div>
+    </header>
+
+    <div id="notice" class="notice hidden" role="status"></div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="battle">Battle</button>
+      <button class="tab" data-tab="pokemon">Pokémon</button>
+      <button class="tab" data-tab="settings">Pengaturan</button>
+    </nav>
+
+    <section id="tab-battle" class="tab-panel">
+      <section class="card boss-card">
+        <div class="section-head">
+          <div><span class="eyebrow">RAID BOSS</span><h2 id="bossName">Belum ada Boss</h2></div>
+          <span id="raidStatus" class="pill muted">Belum dimulai</span>
+        </div>
+        <div class="boss-meta">
+          <span id="bossLevel">Star —</span>
+          <span id="bossDynamax">Dynamax aktif</span>
+        </div>
+        <div class="hp-label"><span>HP Boss</span><strong id="bossHpText">0 / 0</strong></div>
+        <div class="hp-track"><div id="bossHpBar" class="hp-fill boss-fill"></div></div>
+        <div class="shield-head"><span>RAID SHIELD</span><strong id="shieldText">0 / 0</strong></div>
+        <div id="shieldBars" class="shield-bars"></div>
+        <div class="boss-stats">
+          <div><small>TURN</small><strong id="turnValue">0 / 10</strong></div>
+          <div><small>TOTAL FAINT</small><strong id="faintValue">0 / 4</strong></div>
+          <div><small>DEF / SP.DEF</small><strong id="defValue">0 / 0</strong></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2>Kontrol Raid</h2><span id="roleLabel" class="pill muted">Mode lokal</span></div>
+        <div class="control-grid">
+          <button id="nextTurnBtn" class="btn primary">Akhiri Turn</button>
+          <button id="undoBtn" class="btn">Undo</button>
+          <button id="resetBtn" class="btn danger">Reset Raid</button>
+        </div>
+        <div class="divider"></div>
+        <div class="inline-fields">
+          <label>Damage ke Boss<input id="damageInput" type="number" min="0" value="50"></label>
+          <button id="damageBtn" class="btn">Terapkan Damage</button>
+        </div>
+        <div class="inline-fields">
+          <label>Jumlah serangan Boss<input id="bossHits" type="number" min="1" max="10" value="1"></label>
+          <label>Damage / serangan<input id="bossDamage" type="number" min="0" value="20"></label>
+          <button id="bossAttackBtn" class="btn">Boss Menyerang</button>
+        </div>
+        <div class="control-grid">
+          <button id="waveBtn" class="btn">Boss: Wave</button>
+          <button id="shieldBtn" class="btn">Aktifkan Shield</button>
+          <button id="breakShieldBtn" class="btn">Break Shield</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2>Trainer dalam Raid</h2><span class="hint">Maks. 4 trainer</span></div>
+        <div id="trainerList" class="trainer-list"><div class="empty">Belum ada Pokémon yang didaftarkan.</div></div>
+        <div class="divider"></div>
+        <div class="section-head"><h3>Kesempatan Dynamax</h3><span id="dynamaxStatus" class="pill muted">Belum digunakan</span></div>
+        <p id="dynamaxTurnHint" class="hint">Kesempatan bergilir setiap turn.</p>
+        <button id="dynamaxBtn" class="btn dynamax-btn" disabled>Gunakan Dynamax (3 Turn)</button>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2>Battle Log</h2><button id="clearLogBtn" class="text-btn">Bersihkan</button></div>
+        <ol id="battleLog" class="log"><li class="empty">Belum ada aktivitas.</li></ol>
+      </section>
+
+      <section id="captureCard" class="card capture-card hidden">
+        <span class="eyebrow">RAID SELESAI</span>
+        <h2>Boss berhasil dikalahkan!</h2>
+        <p>Fase capture terbuka. GM dapat menentukan hasil penangkapan sesuai aturan meja.</p>
+        <button id="captureDoneBtn" class="btn primary">Tandai Fase Capture Selesai</button>
+      </section>
+    </section>
+
+    <section id="tab-pokemon" class="tab-panel hidden">
+      <section class="card">
+        <div class="section-head"><h2>Impor dari Poke5e</h2><span class="pill">Link</span></div>
+        <p class="hint">Tempel link trainer Poke5e. Contoh: https://poke5e.app/trainers?id=S1KS93TZDSWH&amp;pokemon=517285</p>
+        <label>Link Poke5e<input id="poke5eUrl" type="url" placeholder="https://poke5e.app/trainers?id=...&pokemon=..."></label>
+        <button id="importBtn" class="btn primary full">Impor Pokémon</button>
+        <div id="importStatus" class="import-status" aria-live="polite"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2>Input Manual</h2><span class="hint">Cadangan jika impor gagal</span></div>
+        <div class="form-grid">
+          <label>Nama Trainer<input id="manualTrainer" placeholder="Nama pemain"></label>
+          <label>Nama Pokémon<input id="manualSpecies" placeholder="Pikachu"></label>
+          <label>Nickname<input id="manualNickname" placeholder="Opsional"></label>
+          <label>Level<input id="manualLevel" type="number" min="1" max="100" value="10"></label>
+          <label>HP saat ini<input id="manualHp" type="number" min="0" value="30"></label>
+          <label>HP maksimum<input id="manualHpMax" type="number" min="1" value="30"></label>
+          <label class="span-2">Moves (pisahkan dengan koma)<input id="manualMoves" placeholder="Thunderbolt, Quick Attack, Iron Tail, Protect"></label>
+        </div>
+        <button id="manualAddBtn" class="btn full">Tambahkan Pokémon Manual</button>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2>Pokémon Terdaftar</h2><span id="pokemonCount" class="pill muted">0 / 4</span></div>
+        <div id="pokemonRoster" class="roster"></div>
+      </section>
+    </section>
+
+    <section id="tab-settings" class="tab-panel hidden">
+      <section class="card gm-only">
+        <div class="section-head"><h2>Pengaturan Boss</h2><span class="pill">GM</span></div>
+        <div class="form-grid">
+          <label>Nama Boss<input id="setupBossName" value="Raid Boss"></label>
+          <label>Star Level<select id="setupStars"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+          <label>HP Maksimum<input id="setupBossHp" type="number" min="1" value="1000"></label>
+          <label>Shield aktif pada HP (%)<input id="setupShieldThreshold" type="number" min="1" max="99" value="50"></label>
+          <label>Pengurangan damage saat shield (%)<input id="setupShieldReduction" type="number" min="0" max="100" value="50"></label>
+          <label>Bar shield untuk star 1<input id="bars1" type="number" min="0" max="20" value="1"></label>
+          <label>Bar shield untuk star 2<input id="bars2" type="number" min="0" max="20" value="2"></label>
+          <label>Bar shield untuk star 3<input id="bars3" type="number" min="0" max="20" value="3"></label>
+          <label>Bar shield untuk star 4<input id="bars4" type="number" min="0" max="20" value="4"></label>
+          <label>Bar shield untuk star 5<input id="bars5" type="number" min="0" max="20" value="5"></label>
+        </div>
+        <button id="applySettingsBtn" class="btn primary full">Terapkan Pengaturan / Mulai Raid</button>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2>Konfigurasi Poke5e</h2><span class="pill muted">config.js</span></div>
+        <p class="hint">Isi SUPABASE_URL dan SUPABASE_ANON_KEY di file config.js sebelum deploy. Gunakan anon key saja, bukan service_role key.</p>
+        <p class="hint">RPC yang digunakan: get_trainer, get_pokemon, get_moveset. Jika nama fungsi di proyek Poke5e berbeda atau akses anon ditolak, impor akan menampilkan error dan input manual tetap tersedia.</p>
+      </section>
+    </section>
+
+    <footer>Unofficial fan-made tool • Not affiliated with Pokémon or Poke5e</footer>
+  </main>
+</body>
+</html>

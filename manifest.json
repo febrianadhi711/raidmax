@@ -1,0 +1,14 @@
+{
+  "name": "Dynamax Raid Boss",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "description": "Pengelola raid Dynamax Pokémon untuk Owlbear Rodeo.",
+  "author": "Custom Extension",
+  "action": {
+    "title": "Dynamax Raid",
+    "icon": "https://YOUR-USERNAME.github.io/dynamax-raid-boss/icon.svg",
+    "popover": "https://YOUR-USERNAME.github.io/dynamax-raid-boss/index.html",
+    "width": 460,
+    "height": 780
+  }
+}
